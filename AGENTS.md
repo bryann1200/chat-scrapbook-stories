@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- Keep Chat Wrapped analysis and export parsing client-only inside the mounted controller; React owns the app shell, and message data must stay in the browser to preserve the product's privacy promise.
