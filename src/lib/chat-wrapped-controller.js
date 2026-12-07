@@ -387,8 +387,8 @@ export function mountChatWrapped(stage) {
     cv.width = W;
     cv.height = H;
     const x = cv.getContext("2d"),
-      F = '"DM Sans",system-ui,sans-serif',
-      D = '"Fraunces",Georgia,serif';
+      F = '"Manrope",system-ui,sans-serif',
+      D = '"Bricolage Grotesque","Manrope",system-ui,sans-serif';
     const css = getComputedStyle(stage),
       color = (n) => css.getPropertyValue(n).trim();
     const C = [0, 1, 2].map((n) => color(`--story-${g % 7}-${["a", "b", "c"][n]}`)),
@@ -396,10 +396,6 @@ export function mountChatWrapped(stage) {
     C.forEach((q, j) => gr.addColorStop(j / 2, q));
     x.fillStyle = gr;
     x.fillRect(0, 0, W, H);
-    x.globalAlpha = 0.06;
-    x.fillStyle = color("--ink");
-    x.font = `900 360px ${D}`;
-    x.fillText("✦", 760, 260);
     x.globalAlpha = 1;
     const wrap = (s, f, mw, max) => {
       x.font = f;
@@ -476,7 +472,7 @@ export function mountChatWrapped(stage) {
           if (dr) {
             x.globalAlpha = 1;
             x.fillStyle = color("--note");
-            x.strokeStyle = color("--ink");
+            x.strokeStyle = color("--line");
             x.lineWidth = 3;
             x.beginPath();
             (x.roundRect || x.rect).call(x, tx, y0 + ty, w, 150, 24);
@@ -494,7 +490,7 @@ export function mountChatWrapped(stage) {
         });
         y += Math.ceil(c.tiles.length / 2) * 174;
       }
-      if (c.quote) T("“" + c.quote + "”", 48, 600, 5, 1, "", '"Caveat",cursive');
+      if (c.quote) T("“" + c.quote + "”", 44, 500, 5, 1);
       return y;
     };
     const h = run(false, 0);
