@@ -1,5 +1,6 @@
 /* Chat Wrapped analysis engine, adapted from the user's uploaded standalone page. */
 import JSZip from "jszip";
+import { downloadImage, shareImage } from "./chat-wrapped-sharing";
 
 export function mountChatWrapped(stage) {
   const $ = (s) => stage.querySelector(s),
@@ -9,6 +10,7 @@ export function mountChatWrapped(stage) {
     i = 0,
     mode = "land",
     swiped = false;
+  let closeShare = null;
   const fix = (s) => {
     try {
       return decodeURIComponent(escape(s));
@@ -502,26 +504,68 @@ export function mountChatWrapped(stage) {
     x.fillText("Instagram Chat Wrapped", W / 2, H - 80);
     return cv;
   }
-  function showCard(c, g) {
-    drawCard(c, g).toBlob((b) => {
-      const u = URL.createObjectURL(b),
-        f = new File([b], "chat-wrapped.png", { type: "image/png" });
-      stage.insertAdjacentHTML(
-        "beforeend",
-        `<div id="ov"><img src="${u}"><button class="btn" id="sv">Share / Save image</button><button class="btn alt" id="cl2">Close</button></div>`,
-      );
-      $("#cl2").onclick = () => $("#ov").remove();
-      $("#sv").onclick = () => {
-        if (navigator.canShare && navigator.canShare({ files: [f] }))
-          navigator.share({ files: [f] }).catch(() => {});
-        else {
-          const a = document.createElement("a");
-          a.href = u;
-          a.download = f.name;
-          a.click();
+  async function showCard(c, g) {
+    closeShare?.();
+    const previousFocus = document.activeElement;
+    stage.insertAdjacentHTML("beforeend",
+      `<div id="ov" role="dialog" aria-modal="true" aria-label="Share your Chat Wrapped"><p class="small" id="share-status" role="status">Preparing your image…</p><button class="btn" id="sv" disabled>Share image</button><button class="btn alt" id="dl" disabled>Download image</button><button class="btn alt" id="cl2">Close</button></div>`);
+    const overlay = $("#ov"), status = $("#share-status");
+    let url = null;
+    const close = () => {
+      overlay.remove();
+      if (url) URL.revokeObjectURL(url);
+      if (closeShare === close) closeShare = null;
+      previousFocus?.focus();
+    };
+    closeShare = close;
+    $("#cl2").onclick = close;
+    $("#cl2").focus();
+    overlay.onkeydown = (e) => {
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        const buttons = [...overlay.querySelectorAll("button:not(:disabled)")];
+        const next = (buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+        e.preventDefault();
+        buttons[next].focus();
+      }
+      e.stopPropagation();
+    };
+    try {
+      await document.fonts.ready;
+      if (!overlay.isConnected) return;
+      const blob = await new Promise((resolve, reject) => drawCard(c, g).toBlob((b) => b ? resolve(b) : reject(new Error("Empty image")), "image/png"));
+      if (!overlay.isConnected) return;
+      url = URL.createObjectURL(blob);
+      const file = new File([blob], "chat-wrapped.png", { type: "image/png" });
+      const image = document.createElement("img");
+      image.src = url;
+      image.alt = "Your Chat Wrapped share card";
+      overlay.prepend(image);
+      status.textContent = "Share your image or download it to save and post anywhere.";
+      const share = $("#sv"), download = $("#dl");
+      share.disabled = download.disabled = false;
+      share.onclick = async () => {
+        share.disabled = true;
+        try {
+          const result = await shareImage(file);
+          status.textContent = result === "shared" ? "Image shared." : result === "cancelled" ? "Sharing cancelled. Your image is still ready." : "Image download started. If sharing is unavailable, post the saved image instead.";
+        } catch {
+          status.textContent = "Sharing is unavailable. Try Download image, or press and hold the preview to save it.";
+        } finally {
+          share.disabled = false;
         }
       };
-    });
+      download.onclick = () => {
+        try {
+          downloadImage(file);
+          status.textContent = "Image download started. You can also press and hold the preview to save it.";
+        } catch {
+          status.textContent = "Press and hold the preview to save the image, or open the app outside the preview and try again.";
+        }
+      };
+    } catch {
+      status.textContent = "Couldn’t prepare the image. Close this window and try sharing again.";
+    }
   }
   function build(X, y) {
     const F = (a) => a.filter((x) => y === "all" || yr(x.t) == y);
@@ -810,7 +854,7 @@ export function mountChatWrapped(stage) {
       };
   }
   function go(n) {
-    if (mode !== "play") return;
+    if (mode !== "play" || closeShare) return;
     if (n >= slides.length) return;
     i = Math.max(0, n);
     render();
@@ -1205,5 +1249,8 @@ export function mountChatWrapped(stage) {
   };
   window.addEventListener("keydown", onKeyDown);
   landing();
-  return () => window.removeEventListener("keydown", onKeyDown);
+  return () => {
+    closeShare?.();
+    window.removeEventListener("keydown", onKeyDown);
+  };
 }

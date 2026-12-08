@@ -32,3 +32,4 @@ use the editor.
 ## Architecture
 
 - Keep Chat Wrapped analysis and export parsing client-only inside the mounted controller; React owns the app shell, and message data must stay in the browser to preserve the product's privacy promise.
+- Keep share delivery in the client-only sharing helper, prepare PNGs before the share click, and retain an explicit download path; native sharing needs user activation and may be blocked by the browser.
