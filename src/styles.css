@@ -12,8 +12,8 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Manrope", ui-sans-serif, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-sans);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -52,30 +52,30 @@
 :root {
   color-scheme: dark;
   --radius: 1rem;
-  --paper: oklch(0.135 0.018 250);
-  --ink: oklch(0.965 0.012 90);
+  --paper: oklch(0.18 0.022 255);
+  --ink: oklch(0.97 0.005 255);
   --ink-soft: oklch(0.965 0.012 90 / 26%);
-  --note: oklch(0.965 0.012 90 / 7%);
-  --note-hover: oklch(0.965 0.012 90 / 12%);
-  --line: oklch(0.965 0.012 90 / 14%);
-  --lime: oklch(0.91 0.22 124);
-  --lime-soft: oklch(0.91 0.22 124 / 16%);
-  --cyan: oklch(0.82 0.12 210);
-  --coral: oklch(0.72 0.19 25);
-  --sun: oklch(0.87 0.16 85);
-  --scrim: oklch(0.09 0.012 250 / 94%);
+  --note: oklch(0.97 0.005 255 / 9%);
+  --note-hover: oklch(0.97 0.005 255 / 16%);
+  --line: oklch(0.97 0.005 255 / 19%);
+  --lime: oklch(0.88 0.035 245);
+  --lime-soft: oklch(0.72 0.07 245 / 14%);
+  --cyan: oklch(0.83 0.065 230);
+  --coral: oklch(0.83 0.07 30);
+  --sun: oklch(0.87 0.055 85);
+  --scrim: oklch(0.15 0.022 255 / 65%);
   --background: var(--paper);
   --foreground: var(--ink);
   --card: var(--note);
   --card-foreground: var(--ink);
   --popover: oklch(0.19 0.02 250);
   --popover-foreground: var(--ink);
-  --primary: var(--lime);
-  --primary-foreground: oklch(0.17 0.025 145);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
   --secondary: var(--note);
   --secondary-foreground: var(--ink);
   --muted: var(--note);
-  --muted-foreground: oklch(0.73 0.025 250);
+  --muted-foreground: oklch(0.78 0.014 255);
   --accent: var(--lime);
   --accent-foreground: oklch(0.17 0.025 145);
   --destructive: var(--coral);
@@ -96,27 +96,27 @@
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--line);
   --sidebar-ring: var(--lime);
-  --story-0-a: oklch(0.23 0.07 150);
-  --story-0-b: oklch(0.125 0.02 250);
-  --story-0-c: oklch(0.17 0.04 145);
-  --story-1-a: oklch(0.21 0.065 230);
-  --story-1-b: oklch(0.12 0.02 250);
-  --story-1-c: oklch(0.17 0.04 210);
-  --story-2-a: oklch(0.23 0.075 20);
-  --story-2-b: oklch(0.125 0.02 250);
-  --story-2-c: oklch(0.18 0.04 15);
-  --story-3-a: oklch(0.24 0.065 75);
-  --story-3-b: oklch(0.135 0.02 250);
-  --story-3-c: oklch(0.19 0.04 65);
-  --story-4-a: oklch(0.19 0.055 190);
-  --story-4-b: oklch(0.12 0.02 250);
-  --story-4-c: oklch(0.17 0.04 175);
-  --story-5-a: oklch(0.2 0.055 145);
-  --story-5-b: oklch(0.12 0.02 250);
-  --story-5-c: oklch(0.16 0.04 195);
-  --story-6-a: oklch(0.23 0.08 25);
-  --story-6-b: oklch(0.125 0.02 250);
-  --story-6-c: oklch(0.18 0.05 85);
+  --story-0-a: oklch(0.34 0.045 255);
+  --story-0-b: oklch(0.19 0.025 255);
+  --story-0-c: oklch(0.28 0.035 230);
+  --story-1-a: oklch(0.34 0.045 240);
+  --story-1-b: oklch(0.19 0.025 255);
+  --story-1-c: oklch(0.28 0.035 265);
+  --story-2-a: oklch(0.34 0.045 285);
+  --story-2-b: oklch(0.19 0.025 255);
+  --story-2-c: oklch(0.28 0.035 245);
+  --story-3-a: oklch(0.34 0.045 50);
+  --story-3-b: oklch(0.19 0.025 255);
+  --story-3-c: oklch(0.28 0.035 255);
+  --story-4-a: oklch(0.34 0.045 220);
+  --story-4-b: oklch(0.19 0.025 255);
+  --story-4-c: oklch(0.28 0.035 250);
+  --story-5-a: oklch(0.34 0.045 260);
+  --story-5-b: oklch(0.19 0.025 255);
+  --story-5-c: oklch(0.28 0.035 220);
+  --story-6-a: oklch(0.34 0.045 25);
+  --story-6-b: oklch(0.19 0.025 255);
+  --story-6-c: oklch(0.28 0.035 270);
   --gradient-story-0: linear-gradient(150deg, var(--story-0-a), var(--story-0-b) 62%, var(--story-0-c));
   --gradient-story-1: linear-gradient(155deg, var(--story-1-a), var(--story-1-b) 62%, var(--story-1-c));
   --gradient-story-2: linear-gradient(145deg, var(--story-2-a), var(--story-2-b) 60%, var(--story-2-c));
@@ -125,7 +125,13 @@
   --gradient-story-5: linear-gradient(155deg, var(--story-5-a), var(--story-5-b) 60%, var(--story-5-c));
   --gradient-story-6: linear-gradient(145deg, var(--story-6-a), var(--story-6-b) 60%, var(--story-6-c));
   --shadow-stage: 0 32px 100px oklch(0.05 0.01 250 / 55%);
-  --shadow-glow: 0 0 24px oklch(0.91 0.22 124 / 30%);
+  --shadow-glow: none;
+  --glass-highlight: oklch(1 0 0 / 23%);
+  --glass-edge: oklch(1 0 0 / 7%);
+  --glass-shadow: 0 8px 28px oklch(0.08 0.02 255 / 16%), inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 var(--glass-edge);
+  --glass-sheen: linear-gradient(145deg, oklch(1 0 0 / 9%), oklch(1 0 0 / 1%) 45%, oklch(1 0 0 / 5%));
+  --ambient-blue: oklch(0.51 0.09 250 / 24%);
+  --ambient-warm: oklch(0.54 0.065 30 / 12%);
 }
 
 @layer base {
@@ -173,11 +179,8 @@
   padding: 20px;
   background-color: var(--paper);
   background-image:
-    radial-gradient(circle at 15% 15%, var(--lime-soft), transparent 28%),
-    radial-gradient(circle at 85% 85%, oklch(0.82 0.12 210 / 9%), transparent 30%),
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: auto, auto, 40px 40px, 40px 40px;
+    radial-gradient(ellipse at 25% 20%, var(--ambient-blue), transparent 55%),
+    radial-gradient(ellipse at 80% 80%, var(--ambient-warm), transparent 55%);
 }
 
 .stage {
@@ -192,7 +195,7 @@
   -webkit-user-select: none;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 28px;
+  border-radius: 36px;
   box-shadow: var(--shadow-stage);
 }
 
@@ -280,21 +283,13 @@
   align-self: flex-start;
   color: var(--story-accent);
   font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.15em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   line-height: 1.3;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
-.k::before {
-  flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  content: "";
-  background: currentColor;
-  border-radius: 50%;
-  box-shadow: 0 0 14px currentColor;
-}
+
 
 .slide h1,
 .slide h2,
@@ -310,15 +305,15 @@
 
 .slide h1 {
   max-width: 11ch;
-  font-size: clamp(3.25rem, 13vw, 4.7rem);
-  font-weight: 800;
-  letter-spacing: -0.06em;
+  font-size: clamp(3.25rem, 13vw, 4.5rem);
+  font-weight: 650;
+  letter-spacing: -0.055em;
   line-height: 0.96;
 }
 
 .slide h2 {
   font-size: 1.8rem;
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1.08;
 }
@@ -328,8 +323,8 @@
   overflow-wrap: anywhere;
   font-size: clamp(4rem, 17vw, 5.8rem);
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  letter-spacing: -0.065em;
+  font-weight: 600;
+  letter-spacing: -0.055em;
   line-height: 0.92;
 }
 
@@ -490,17 +485,17 @@ select {
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  background: var(--lime);
-  border: 1px solid transparent;
-  border-radius: 14px;
-  font-weight: 800;
+  background: var(--primary);
+  border: 1px solid var(--glass-highlight);
+  border-radius: 999px;
+  font-weight: 600;
   transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }
 
 .btn:hover,
 select:hover {
   background: var(--ink);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 .btn:active {
@@ -684,6 +679,44 @@ input[type="file"] {
 #ov .btn {
   flex-shrink: 0;
   max-width: 320px;
+}
+
+/* Reflective edges and a translucent fill keep glass legible over the story. */
+.pair > div,
+.tile,
+.quote,
+.ci,
+.btn.alt,
+.shr,
+.xp input {
+  background-color: var(--note);
+  background-image: var(--glass-sheen);
+  border-color: var(--line);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+
+.btn.alt,
+.shr {
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.btn.alt:hover,
+.ci:hover {
+  background-color: var(--note-hover);
+}
+
+#ctl { gap: 12px; }
+#msg { margin-top: 10px; font-size: 0.7rem; line-height: 1.65; }
+#ov { backdrop-filter: blur(32px) saturate(125%); }
+.shr { top: 30px; padding: 10px 16px; }
+.slide::before { opacity: 0.035; filter: blur(50px); }
+
+@supports not (backdrop-filter: blur(1px)) {
+  .btn.alt, .shr, .tile, .pair > div, .quote, .ci, .xp input {
+    background-color: var(--popover);
+  }
 }
 
 @keyframes story-in {

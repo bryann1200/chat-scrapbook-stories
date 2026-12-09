@@ -389,8 +389,8 @@ export function mountChatWrapped(stage) {
     cv.width = W;
     cv.height = H;
     const x = cv.getContext("2d"),
-      F = '"Manrope",system-ui,sans-serif',
-      D = '"Bricolage Grotesque","Manrope",system-ui,sans-serif';
+      F = '-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
+      D = F;
     const css = getComputedStyle(stage),
       color = (n) => css.getPropertyValue(n).trim();
     const C = [0, 1, 2].map((n) => color(`--story-${g % 7}-${["a", "b", "c"][n]}`)),
@@ -1169,7 +1169,7 @@ export function mountChatWrapped(stage) {
     mode = "land";
     E = null;
     $("#bars").innerHTML = "";
-    sl.innerHTML = `<section class="slide g0"><div class="k">Your chats, remixed</div><h1>Chat<br>Wrapped</h1><p class="sub">Drop in your Instagram data export (JSON format) and get a story-style recap of your DMs and group chats. Everything runs in your browser — nothing is uploaded.</p><div id="ctl"><label class="btn">Choose export ZIP<input type="file" id="fz" accept=".zip,.json" multiple></label><label class="btn alt">Choose unzipped folder<input type="file" id="fd" webkitdirectory></label><button class="btn alt" id="dm">Try with demo data</button></div><p class="small" id="msg">Get it at Instagram → Accounts Center → Your information and permissions → Download your information → choose JSON, and include Messages.</p></section>`;
+    sl.innerHTML = `<section class="slide g0"><div class="k">Your conversations, a little closer</div><h1>Chat<br>Wrapped</h1><p class="sub">A look back at the people, late nights, and little moments in your Instagram chats. Just add your export. It stays on your device.</p><div id="ctl"><label class="btn">Choose export ZIP<input type="file" id="fz" accept=".zip,.json" multiple></label><label class="btn alt">Choose unzipped folder<input type="file" id="fd" webkitdirectory></label><button class="btn alt" id="dm">Try with demo data</button></div><p class="small" id="msg">Get it at Instagram → Accounts Center → Your information and permissions → Download your information → choose JSON, and include Messages.</p></section>`;
     $("#fz").onchange = (e) => load(e.target.files);
     $("#fd").onchange = (e) => load(e.target.files);
     $("#dm").onclick = () => {
