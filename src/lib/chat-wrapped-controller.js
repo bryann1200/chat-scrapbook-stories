@@ -11,6 +11,9 @@ export function mountChatWrapped(stage) {
     mode = "land",
     swiped = false;
   let closeShare = null;
+  let exitAnimation = null;
+  const countFrames = new Set();
+  const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fix = (s) => {
     try {
       return decodeURIComponent(escape(s));
@@ -399,6 +402,19 @@ export function mountChatWrapped(stage) {
     x.fillStyle = gr;
     x.fillRect(0, 0, W, H);
     x.globalAlpha = 1;
+    x.strokeStyle = color("--paper-rule");
+    x.lineWidth = 1;
+    for (let y = 0; y < H; y += 64) {
+      x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke();
+    }
+    x.save();
+    x.translate(W - 170, 175);
+    x.rotate(0.16);
+    x.fillStyle = color("--note-peach");
+    x.fillRect(-60, -50, 120, 100);
+    x.fillStyle = color("--tape");
+    x.fillRect(-35, -62, 70, 25);
+    x.restore();
     const wrap = (s, f, mw, max) => {
       x.font = f;
       const ls = [];
@@ -473,11 +489,11 @@ export function mountChatWrapped(stage) {
             ty = y + Math.floor(j / 2) * 174;
           if (dr) {
             x.globalAlpha = 1;
-            x.fillStyle = color("--note");
+            x.fillStyle = color(["--note-yellow", "--note-lilac", "--note-mint", "--note-peach"][j % 4]);
             x.strokeStyle = color("--line");
             x.lineWidth = 3;
             x.beginPath();
-            (x.roundRect || x.rect).call(x, tx, y0 + ty, w, 150, 24);
+            (x.roundRect || x.rect).call(x, tx, y0 + ty, w, 150, 8);
             x.fill();
             x.stroke();
             x.fillStyle = color("--ink");
@@ -541,14 +557,14 @@ export function mountChatWrapped(stage) {
       image.src = url;
       image.alt = "Your Chat Wrapped share card";
       overlay.prepend(image);
-      status.textContent = "Share your image or download it to save and post anywhere.";
+      status.textContent = "Ready to share.";
       const share = $("#sv"), download = $("#dl");
       share.disabled = download.disabled = false;
       share.onclick = async () => {
         share.disabled = true;
         try {
           const result = await shareImage(file);
-          status.textContent = result === "shared" ? "Image shared." : result === "cancelled" ? "Sharing cancelled. Your image is still ready." : "Image download started. If sharing is unavailable, post the saved image instead.";
+          status.textContent = result === "shared" ? "Image shared." : result === "cancelled" ? "Sharing cancelled." : "Image downloaded.";
         } catch {
           status.textContent = "Sharing is unavailable. Try Download image, or press and hold the preview to save it.";
         } finally {
@@ -558,7 +574,7 @@ export function mountChatWrapped(stage) {
       download.onclick = () => {
         try {
           downloadImage(file);
-          status.textContent = "Image download started. You can also press and hold the preview to save it.";
+          status.textContent = "Image downloaded.";
         } catch {
           status.textContent = "Press and hold the preview to save the image, or open the app outside the preview and try again.";
         }
@@ -618,7 +634,7 @@ export function mountChatWrapped(stage) {
       });
       return [b, d.length];
     };
-    const [best, nd] = sk(M);
+    const [, nd] = sk(M);
     const ph = H.indexOf(Math.max(...H)),
       pd = D.indexOf(Math.max(...D));
     const persona =
@@ -634,15 +650,15 @@ export function mountChatWrapped(stage) {
     const N = (v, t) => `<div><div class="big" data-n="${v}">0</div><p class="sub">${t}</p></div>`;
 
     out.push(
-      `<div class="k">Your ${label}</div><h1>Here’s how you showed up in your chats.</h1><p class="sub">${fmt(mine.length)} messages sent across ${fmt(new Set(M.map((m) => m.k)).size)} chats and ${fmt(nd)} active days. Your longest chat streak: ${best} days. Tap to begin →</p>`,
+      `<div class="k">Your ${label}</div><h1>A year<br>in messages.</h1><div class="big" data-n="${mine.length}">0</div><p class="sub">messages sent</p><p class="small">Tap to turn the page →</p>`,
     );
     if (M.length)
       out.push(
-        `<div class="k">Sent vs received</div><div class="pair">${N(mine.length, "messages sent")}${N(M.length - mine.length, "messages received")}</div><div class="split"><i style="flex:${mine.length || 1};background:var(--ink)"></i><i style="flex:${M.length - mine.length};background:var(--ink-soft)"></i></div><p class="sub">You wrote ${Math.round((mine.length / M.length) * 100)}% of everything said.</p>`,
+        `<div class="k">Sent vs received</div><div class="pair">${N(mine.length, "messages sent")}${N(M.length - mine.length, "messages received")}</div><div class="split"><i style="flex:${mine.length || 1};background:var(--ink)"></i><i style="flex:${M.length - mine.length};background:var(--ink-soft)"></i></div><p class="sub">${Math.round((mine.length / M.length) * 100)}% of the conversation was you.</p>`,
       );
     if (dm.length)
       out.push(
-        `<div class="k">Your inner circle</div><h2>The people you talk to most</h2>${rows(dm)}<p class="small">${fmt(dmm.length)} messages across one-on-one chats.</p>`,
+        `<div class="k">Your inner circle</div><h2>The people you talk to most</h2>${rows(dm)}`,
       );
     if (dmm.length && dm.length) {
       const pg = {};
@@ -655,24 +671,23 @@ export function mountChatWrapped(stage) {
         .forEach((q) => {
           const tp = cnt(pg[q], oth).slice(0, 3);
           out.push(
-            `<div class="k">${y === "all" ? q : MONTHS[q]} · most chatted</div><h2>${esc(tp[0][0])} took the top spot.</h2>${rows(tp)}<p class="small">${fmt(pg[q].length)} DMs this ${y === "all" ? "year" : "month"}.</p>`,
+            `<div class="k">${y === "all" ? q : MONTHS[q]} · most chatted</div><h2>${esc(tp[0][0])} took the top spot.</h2>${rows(tp)}`,
           );
         });
       const bn = dm[0][0],
-        bm = dmm.filter((m) => oth(m) === bn),
-        bs = bm.filter((m) => m.s === X.me).length;
+        bm = dmm.filter((m) => oth(m) === bn);
       out.push(
-        `<div class="k">Instagram BFF of the ${y === "all" ? "era" : "year"} goes to…</div><div class="big">${esc(bn)}</div><p class="sub">${fmt(bm.length)} messages: ${fmt(bs)} from you, ${fmt(bm.length - bs)} from them.</p>${rows(dm.slice(0, 3))}`,
+        `<div class="k">Instagram BFF of the ${y === "all" ? "era" : "year"} goes to…</div><div class="big">${esc(bn)}</div><p class="sub">${fmt(bm.length)} messages together</p>${rows(dm.slice(0, 3))}`,
       );
     }
     if (gr.length)
       out.push(
-        `<div class="k">Group chats</div><h2>${esc(gr[0][0])} is your loudest group.</h2>${rows(gr)}<p class="small">${fmt(gm.length)} messages across group chats.</p>`,
+        `<div class="k">Group chats</div><h2>${esc(gr[0][0])} is your loudest group.</h2>${rows(gr)}`,
       );
     if (mine.length) {
       const mx = Math.max(...H);
       out.push(
-        `<div class="k">Your peak chatting hour</div><div class="big">${hl(ph)}</div><h2>${persona}</h2><div class="chart">${H.map((v, h) => `<i class="${h === ph ? "pk" : ""}" style="height:${Math.max(4, (v / mx) * 100)}%"></i>`).join("")}</div><div class="axis"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div><p class="sub">${DAYS[pd]}s were your most talkative day.</p>`,
+        `<div class="k">Your peak chatting hour</div><div class="big">${hl(ph)}</div><h2>${persona}</h2><div class="chart">${H.map((v, h) => `<i class="${h === ph ? "pk" : ""}" style="height:${Math.max(4, (v / mx) * 100)}%"></i>`).join("")}</div><div class="axis"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div><p class="sub">Busiest day: ${DAYS[pd]}</p>`,
       );
     }
     const A = analyze(y),
@@ -690,7 +705,7 @@ export function mountChatWrapped(stage) {
         .sort((a, b) => b[1].len - a[1].len)
         .slice(0, 5);
       out.push(
-        `<div class="k">Streak leaders · days in a row</div><h2>${esc(ls[0][0])} has your longest streak.</h2>${rows(ls.map((x) => [x[0], x[1].len]))}<p class="small">${ls[0][1].len} days, ${fdt(ls[0][1].s)} → ${fdt(ls[0][1].e)}. Any message from either side keeps a streak alive.</p>`,
+        `<div class="k">Streak leaders · days in a row</div><h2>${esc(ls[0][0])} has your longest streak.</h2>${rows(ls.map((x) => [x[0], x[1].len]))}<p class="small">${fdt(ls[0][1].s)} → ${fdt(ls[0][1].e)}</p>`,
       );
     }
     const dc = SS.filter((c) => X.th[c.k].ps.length === 2 && c.mr >= 20);
@@ -707,14 +722,14 @@ export function mountChatWrapped(stage) {
       ]).filter((x) => x[3].length);
       if (tp.length) {
         out.push(
-          `<div class="k">Who you go to for…</div><h2>Your go-to people</h2><div class="tiles">${tp.map((x) => T2(x[1] + " " + x[0], esc(x[3][0][0]))).join("")}</div><p class="small">Based on the words and emojis you send each person (English-language matching).</p>`,
+          `<div class="k">Who you go to for…</div><h2>Your go-to people</h2><div class="tiles">${tp.map((x) => T2(x[1] + " " + x[0], esc(x[3][0][0]))).join("")}</div>`,
         );
         tp.forEach((x) =>
           out.push(
             `<div class="k">${x[1]} ${x[0]} · ${x[2]}</div><h2>You go to ${esc(x[3][0][0])} for ${x[0].toLowerCase()} chats.</h2>${rows(
               x[3].map((z) => [z[0], Math.round(z[2] * 1000) / 10]),
               "%",
-            )}<p class="small">Share of your messages to each person that are ${x[2]}.</p>`,
+            )}`,
           ),
         );
       }
@@ -729,7 +744,7 @@ export function mountChatWrapped(stage) {
             const p = vibe(s, A)[0];
             return T2(esc(nmk(s.k)), p[1] + " " + p[0]);
           })
-          .join("")}</div><p class="small">Explore a chat to see its full personality.</p>`,
+          .join("")}</div>`,
       );
     const tpc = SS.slice()
       .sort((a, b) => b.n - a.n)
@@ -738,7 +753,7 @@ export function mountChatWrapped(stage) {
       .slice(0, 6);
     if (tpc.length)
       out.push(
-        `<div class="k">Chat topics</div><h2>What your chats are really about</h2><div class="tiles">${tpc.map(([c, t]) => T2(esc(nmk(c.k)), t[0])).join("")}</div><p class="small">Only chats with a clear, repeated topic are shown. Based on English keywords.</p>`,
+        `<div class="k">Chat topics</div><h2>What your chats are really about</h2><div class="tiles">${tpc.map(([c, t]) => T2(esc(nmk(c.k)), t[0])).join("")}</div>`,
       );
     const fu = SS.filter((c) => X.th[c.k].ps.length === 2),
       fast = (f) =>
@@ -755,11 +770,11 @@ export function mountChatWrapped(stage) {
         .sort((a, b) => b.r - a.r)[0];
     if (mine.length)
       out.push(
-        `<div class="k">Fun stats</div><h2>Little habits, big energy</h2><div class="tiles">${T2("Double-text rate", Math.round((dbT / mine.length) * 100) + "%")}${T2("You double-text most", dbC && dbC.dbl ? esc(nmk(dbC.k)) : "—")}${T2("Fastest to reply to you", fT[0] ? esc(fT[0][0]) + " · " + dur(fT[0][1]) : "—")}${T2("You reply fastest to", fM[0] ? esc(fM[0][0]) + " · " + dur(fM[0][1]) : "—")}${T2("Slowest to reply", fT.length > 1 ? esc(fT[fT.length - 1][0]) + " · " + dur(fT[fT.length - 1][1]) : "—")}${T2("Questions you ask", Math.round((mine.filter((m) => (m.c || "").includes("?")).length / mine.length) * 100) + "%")}</div><p class="small">Double-text = messaging again 5+ min after your own message, before they reply.</p>`,
+        `<div class="k">Fun stats</div><h2>The little habits</h2><div class="tiles">${T2("Double-text rate", Math.round((dbT / mine.length) * 100) + "%")}${T2("You double-text most", dbC && dbC.dbl ? esc(nmk(dbC.k)) : "—")}${T2("Fastest to reply to you", fT[0] ? esc(fT[0][0]) + " · " + dur(fT[0][1]) : "—")}${T2("You reply fastest to", fM[0] ? esc(fM[0][0]) + " · " + dur(fM[0][1]) : "—")}${T2("Slowest to reply", fT.length > 1 ? esc(fT[fT.length - 1][0]) + " · " + dur(fT[fT.length - 1][1]) : "—")}${T2("Questions you ask", Math.round((mine.filter((m) => (m.c || "").includes("?")).length / mine.length) * 100) + "%")}</div>`,
       );
     if (rxm && real(rxm))
       out.push(
-        `<div class="k">Most reacted message</div><div class="big" data-n="${rxm.r}">0</div><p class="sub">reactions on this one, from ${esc(rxm.s === X.me ? "you" : rxm.s)}:</p><div class="quote">“${esc(rxm.c.slice(0, 200))}”</div>`,
+        `<div class="k">Most reacted message</div><div class="big" data-n="${rxm.r}">0</div><p class="sub">reactions · ${esc(rxm.s === X.me ? "you" : rxm.s)}</p><div class="quote">“${esc(rxm.c.slice(0, 200))}”</div>`,
       );
     if (M.length) {
       const NT = new Set(
@@ -827,14 +842,31 @@ export function mountChatWrapped(stage) {
         );
     }
     out.push(
-      `<div class="k">Your ${label} recap</div><h2>That’s a wrap. ${persona.split(" ").pop()}</h2><div class="tiles">${T2("Messages sent", fmt(mine.length))}${T2("Chats", fmt(new Set(M.map((m) => m.k)).size))}${T2("Top DM", dm[0] ? esc(dm[0][0]) : "—")}${T2("Top group", gr[0] ? esc(gr[0][0]) : "—")}${T2("Peak hour", mine.length ? hl(ph) : "—")}${T2("Active days", fmt(nd))}</div><p class="small">Screenshot this one to share.</p><button class="btn" id="xp">Explore your chats</button><button class="btn alt" id="again">Start over</button>`,
+      `<div class="k">Your ${label} recap</div><h2>That’s a wrap. ${persona.split(" ").pop()}</h2><div class="tiles">${T2("Messages sent", fmt(mine.length))}${T2("Chats", fmt(new Set(M.map((m) => m.k)).size))}${T2("Top DM", dm[0] ? esc(dm[0][0]) : "—")}${T2("Top group", gr[0] ? esc(gr[0][0]) : "—")}${T2("Peak hour", mine.length ? hl(ph) : "—")}${T2("Active days", fmt(nd))}</div><button class="btn" id="xp">Explore your chats</button><button class="btn alt" id="again">Start over</button>`,
     );
     return out;
   }
 
-  function render() {
+  function render(direction = 1) {
+    exitAnimation?.cancel();
+    const previous = sl.querySelector(".slide:not(.leaving)");
     $("#bars").innerHTML = slides.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("");
     sl.innerHTML = `<section class="slide g${i % 7}">${slides[i]}</section><button class="shr" id="shr">Share ↗</button>`;
+    const current = sl.querySelector(".slide");
+    current.style.setProperty("--travel", `${direction * 42}px`);
+    current.style.setProperty("--tilt", `${direction}deg`);
+    if (previous && !reducedMotion()) {
+      previous.classList.add("leaving");
+      previous.setAttribute("aria-hidden", "true");
+      previous.inert = true;
+      previous.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+      sl.prepend(previous);
+      exitAnimation = previous.animate([
+        { opacity: 1, transform: "none" },
+        { opacity: 0, transform: `translateX(${-direction * 60}px) rotate(${-direction * 2}deg) scale(0.97)` },
+      ], { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+      exitAnimation.finished.then(() => previous.remove(), () => previous.remove());
+    }
     anim();
     $("#shr").onclick = (e) => {
       e.stopPropagation();
@@ -856,8 +888,11 @@ export function mountChatWrapped(stage) {
   function go(n) {
     if (mode !== "play" || closeShare) return;
     if (n >= slides.length) return;
-    i = Math.max(0, n);
-    render();
+    const next = Math.max(0, n);
+    if (next === i) return;
+    const direction = next > i ? 1 : -1;
+    i = next;
+    render(direction);
   }
   function start(y) {
     Y = y;
@@ -869,16 +904,31 @@ export function mountChatWrapped(stage) {
 
   let Y = "all";
   function anim() {
-    stage.querySelectorAll("[data-n]").forEach((el) => {
-      const n = +el.dataset.n,
-        t0 = performance.now();
-      (function f(t) {
-        const p = Math.min(1, (t - t0) / 900);
+    countFrames.forEach((id) => cancelAnimationFrame(id));
+    countFrames.clear();
+    stage.querySelectorAll(".slide:not(.leaving) [data-n]").forEach((el) => {
+      const n = +el.dataset.n;
+      if (reducedMotion()) {
+        el.textContent = fmt(n);
+        return;
+      }
+      const t0 = performance.now();
+      const frame = (t) => {
+        if (!el.isConnected) return;
+        const p = Math.min(1, (t - t0) / 650);
         el.textContent = fmt(Math.round(n * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(f);
-      })(t0);
+        if (p < 1) {
+          const id = requestAnimationFrame((next) => {
+            countFrames.delete(id);
+            frame(next);
+          });
+          countFrames.add(id);
+        }
+      };
+      frame(t0);
     });
   }
+
   const SW = new Set(
     "the a an and or but to of in on at is it i you me my we he she they this that for with so be are was just not have do no yes im its dont lol ok u ur".split(
       " ",
@@ -1112,8 +1162,7 @@ export function mountChatWrapped(stage) {
     const ttl = g ? t.title : t.ps.find((n) => n !== me) || t.title,
       nmx = (x) => (x === me ? "You" : x),
       first = M[0],
-      last = M[M.length - 1],
-      span = M.length ? Math.max(1, Math.round((last.t - first.t) / 864e5)) : 0;
+      last = M[M.length - 1];
     const tp = (o, key) =>
         Object.entries(o[key])
           .sort((x, y) => y[1] - x[1])
@@ -1143,20 +1192,12 @@ export function mountChatWrapped(stage) {
       TP = AN.S[k] ? topic(AN.S[k], AN) : null,
       RL2 = !g && AN.S[k] ? rel(AN.S[k], AN) : null;
     sl.innerHTML = `<section class="slide xp g${(k.length + M.length) % 7}"><button class="btn alt" id="bk2">← All chats</button><button class="btn alt" id="shd">Share this chat ↗</button><div class="k">${g ? "Group chat" : "Chat deep dive"} · ${Y === "all" ? "all time" : Y}</div><h2>${esc(ttl)}</h2>${
-      P
-        ? `<p class="sub"><b>${P[0][1]} ${P[0][0]}</b> — ${P[0][2]}.</p>${
-            P[0][3] > 1
-              ? `<p class="small">Also: ${P.slice(1)
-                  .map((z) => z[1] + " " + z[0])
-                  .join(" · ")}</p>`
-              : ""
-          }`
-        : ""
+      P ? `<p class="sub"><b>${P[0][1]} ${P[0][0]}</b></p>` : ""
     }
-    ${RL2 ? `<div class="tiles">${T2("Likely relationship", RL2[1] + " " + RL2[0] + RL2[3])}</div><p class="small">A playful guess from writing patterns, not a fact.</p>` : ""}${TP ? `<p class="small">Mostly about: <b>${TP[0]}</b></p>` : ""}<div class="big" data-n="${M.length}">0</div><p class="sub">messages over ${fmt(Object.keys(dd).length)} active days${span ? ` across ${fmt(span)} days` : ""}. Longest daily streak: ${bs} days.</p>
+    ${RL2 ? `<div class="tiles">${T2("Likely relationship", RL2[1] + " " + RL2[0] + RL2[3])}</div><p class="small">A playful guess, not a fact.</p>` : ""}${TP ? `<p class="small">Mostly about: <b>${TP[0]}</b></p>` : ""}<div class="big" data-n="${M.length}">0</div><p class="sub">messages · ${fmt(Object.keys(dd).length)} active days · ${bs}-day streak</p>
   ${g ? rw(ss.slice(0, 6).map((x) => [nmx(x[0]), x[1].n])) : `<div class="split"><i style="flex:${a.n || 1};background:var(--ink)"></i><i style="flex:${b.n || 0};background:var(--ink-soft)"></i></div>`}
   <div class="k">Head to head${g ? " · top two chatters" : ""}</div>${R("", `<u>${esc(nmx(A))}</u>`, `<u>${esc(nmx(B) || "—")}</u>`)}${R("Messages", fmt(a.n), fmt(b.n))}${R("Words per message", avg(a), avg(b))}${R("Median reply", dur(med(a.rp)), dur(med(b.rp)))}${R("Started convos", a.st, b.st)}${R("Photos", a.ph, b.ph)}${R("Videos", a.vi, b.vi)}${R("Voice notes", a.au, b.au)}${R("Reels/links shared", a.sh, b.sh)}${R("Reactions received", a.rx, b.rx)}${R("Top words", tp(a, "wd"), tp(b, "wd"))}${R("Top emojis", tp(a, "em"), tp(b, "em"))}
-  ${ow.length || op.length ? `<div class="k">Only said in this chat</div><p class="small">Words and phrases used here far more than in your other chats.</p>${ow.length ? rw(ow) : ""}${op.length ? `<p class="small">Phrases</p>${rw(op)}` : ""}` : ""}
+  ${ow.length || op.length ? `<div class="k">Only said in this chat</div>${ow.length ? rw(ow) : ""}${op.length ? `<p class="small">Phrases</p>${rw(op)}` : ""}` : ""}
   <div class="k">Busiest hours</div>${bc(H, ["12 AM", "6 AM", "12 PM", "6 PM", "11 PM"])}<div class="k">Days of the week</div>${bc(D, [..."SMTWTFS"])}<div class="k">Month by month</div>${bc(Mo, [..."JFMAMJJASOND"])}
   <div class="k">Moments</div><div class="tiles">${T2("Busiest day", bd ? bd[1] + " msgs · " + esc(bd[0]) : "—")}${T2("Longest silence", gi ? dur(gap / 6e4) + " before " + dt(M[gi].t) : "—")}${T2("Sent 12–4 AM", M.length ? Math.round((late / M.length) * 100) + "%" : "—")}${T2("Calls", cl.length + " · " + cm + " min")}${T2("First message", first ? dt(first.t) : "—")}${T2("Last message", last ? dt(last.t) : "—")}</div>
   ${lng.c ? `<p class="small">Longest message (${esc(nmx(lng.s))}):</p><div class="quote">“${esc(lng.c.slice(0, 200))}${lng.c.length > 200 ? "…" : ""}”</div>` : ""}</section>`;
@@ -1169,7 +1210,7 @@ export function mountChatWrapped(stage) {
     mode = "land";
     E = null;
     $("#bars").innerHTML = "";
-    sl.innerHTML = `<section class="slide g0"><div class="k">Your conversations, a little closer</div><h1>Chat<br>Wrapped</h1><p class="sub">A look back at the people, late nights, and little moments in your Instagram chats. Just add your export. It stays on your device.</p><div id="ctl"><label class="btn">Choose export ZIP<input type="file" id="fz" accept=".zip,.json" multiple></label><label class="btn alt">Choose unzipped folder<input type="file" id="fd" webkitdirectory></label><button class="btn alt" id="dm">Try with demo data</button></div><p class="small" id="msg">Get it at Instagram → Accounts Center → Your information and permissions → Download your information → choose JSON, and include Messages.</p></section>`;
+    sl.innerHTML = `<section class="slide cover g0"><div class="k">The conversations worth keeping</div><h1>Chat<br><em>Wrapped.</em></h1><div class="cover-notes" aria-hidden="true"><span>your people</span><span>late nights</span><span>one more reel</span></div><div id="ctl"><label class="btn">Choose export ZIP<input type="file" id="fz" accept=".zip,.json" multiple></label><label class="btn alt">Choose unzipped folder<input type="file" id="fd" webkitdirectory></label><button class="btn alt" id="dm">Try with demo data</button></div><p class="small" id="msg" role="status">Just your chats. Just on your device.</p><details class="export-help"><summary>Where do I get my export?</summary><p>Instagram → Accounts Center → Your information and permissions → Download your information. Choose JSON and include Messages.</p></details></section>`;
     $("#fz").onchange = (e) => load(e.target.files);
     $("#fd").onchange = (e) => load(e.target.files);
     $("#dm").onclick = () => {
@@ -1214,7 +1255,7 @@ export function mountChatWrapped(stage) {
     $("#ctl").innerHTML =
       `<select id="ys">${ys.map((y) => `<option value="${y}">${y}</option>`).join("")}<option value="all">All time</option></select><button class="btn" id="go">Show my Chat Wrapped</button><button class="btn alt" id="ex">Explore chats</button>`;
     $("#msg").textContent =
-      `Found ${fmt(E.msg.length)} messages across ${fmt(Object.keys(E.th).length)} chats.`;
+      `${fmt(E.msg.length)} messages · ${fmt(Object.keys(E.th).length)} chats`;
     $("#go").onclick = () => start($("#ys").value);
     $("#ex").onclick = () => {
       Y = $("#ys").value;
@@ -1251,6 +1292,8 @@ export function mountChatWrapped(stage) {
   landing();
   return () => {
     closeShare?.();
+    exitAnimation?.cancel();
+    countFrames.forEach((id) => cancelAnimationFrame(id));
     window.removeEventListener("keydown", onKeyDown);
   };
 }
